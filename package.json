@@ -6,9 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "images:prepare": "node scripts/images.mjs prepare",
+    "images:index": "node scripts/images.mjs index",
+    "brand": "node scripts/images.mjs brand",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "motion": "^15.0.1",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -20,6 +25,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Continuum Lifestyle™ — concept teaser website
 
-## Getting Started
+A cinematic, single-page teaser introducing Continuum Lifestyle™ — a concept in
+development. Not a booking platform, healthcare portal or financial presentation.
 
-First, run the development server:
+**Stack:** Next.js (App Router) · TypeScript · Tailwind CSS v4 · `motion` · fully static output, Vercel-ready.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start   # production preview
+npm run lint && npm run typecheck
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things live
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| To change…                    | Edit                                              |
+| ----------------------------- | ------------------------------------------------- |
+| Any wording                   | `content/copy.ts`                                 |
+| Photographs + alt text        | `content/images.ts` + `public/images/<group>/`    |
+| Contact email / phone         | `.env.local` / Vercel env, or `site.config.ts`    |
+| Site title, description, year | `site.config.ts`                                  |
+| Colours, fonts, type          | `app/globals.css`, `app/layout.tsx`               |
+| A section's layout/animation  | `components/sections/*`, `components/motion/*`    |
+| The Continuum SVG             | `components/ContinuumVisual.tsx`                  |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Palette tokens: ivory `#F5F2E9` · forest `#263C32` · sage `#A9B9A5` · stone `#D8D2C6` · charcoal `#252825`.
+Type: Cormorant Garamond (editorial serif) + Figtree (sans).
 
-## Learn More
+## Contact (inactive until configured)
 
-To learn more about Next.js, take a look at the following resources:
+The "Connect with us" CTA is a clearly **disabled** control until a valid destination exists —
+no fake details, no non-functional form. To activate it, set in `.env.local` (or Vercel):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+NEXT_PUBLIC_CONTACT_EMAIL=...
+NEXT_PUBLIC_CONTACT_PHONE=...
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Then rebuild/redeploy. Invalid values (malformed email, implausible phone) are ignored and the CTA stays inactive.
+Once active, the CTA links to the email (or phone), both are listed beneath it, and a "Connect" link appears in the header.
 
-## Deploy on Vercel
+## Replacing the photography
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+All images are **conceptual illustrations** (AI renders), not photographs of any existing property —
+the footer says so. When final photography is supplied:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Drop the new files over the existing ones in `public/images/**` (same names), or add new ones and update `content/images.ts`.
+2. Run `npm run images:index` — refreshes dimensions and blur placeholders.
+3. Update alt text in `content/images.ts` if the content changed.
+
+Recommended: hero ≥ 2880×1620; intro / human experience ≥ 2400 wide; lifestyle panels ≥ 1600×1600; one consistent warm grade.
+`npm run images:prepare` / `npm run brand` re-create the current assets from the originals in `../Pictures` (crops are defined in `scripts/images.mjs`).
+
+## Motion & accessibility
+
+Slow CSS hero zoom, staggered headline reveals, scroll-linked sentence reveals, clip-path image unveils with light
+parallax, and a progressively drawn SVG. No scroll-jacking, loading screen or cursor effects.
+`prefers-reduced-motion` is honoured globally (`MotionConfig reducedMotion="user"` + CSS): movement, zoom, parallax,
+clip reveals and the travelling marker are all disabled and content is simply shown.
+
+## Deployment (not yet done — needs approval)
+
+Nothing has been pushed or deployed. When approved: create/choose the GitHub repo under the owner's account,
+import it in Vercel (framework auto-detected, no extra config), set the env vars above, then attach the domain.
