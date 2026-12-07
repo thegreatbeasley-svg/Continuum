@@ -31,7 +31,7 @@ export function Header({ contactEnabled }: { contactEnabled: boolean }) {
     >
       <div className="mx-auto flex h-[4.5rem] max-w-[1600px] items-center justify-between px-6 md:h-20 md:px-12">
         <a href="#top" aria-label="Continuum Lifestyle — back to top" className="-m-2 p-2">
-          <Brand tone={solid ? "dark" : "light"} size={34} />
+          <Brand tone={solid ? "dark" : "light"} size={37} wordmarkSize="1.485rem" />
         </a>
         {contactEnabled ? (
           <a

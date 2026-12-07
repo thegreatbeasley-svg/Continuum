@@ -8,9 +8,11 @@
  *                            replace any photograph. This is the only step you
  *                            need when final photography arrives.
  *
- *   npm run images:prepare   One-off: crop, colour-grade and export the
- *                            concept renders supplied in ../Pictures into
- *                            public/images/**, then index them.
+ *   npm run images:prepare   Re-create every web image from its source and
+ *                            index them: approved photography from
+ *                            ./New Photography (exported untouched, WebP) and
+ *                            the remaining V1.0 concept renders from
+ *                            ../Pictures (cropped / graded JPEG).
  *
  *   npm run brand            One-off: build transparent logo variants, the
  *                            favicon / app icons and the Open Graph image.
@@ -26,6 +28,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_DIR = process.env.SOURCE_DIR
   ? path.resolve(process.env.SOURCE_DIR)
   : path.resolve(ROOT, "../Pictures");
+/**
+ * Approved photography (V1.1+). Originals are never modified.
+ * This folder is local-only (git-ignored): the optimised web versions in
+ * public/images/** are what gets committed and deployed.
+ */
+const PHOTO_DIR = path.join(ROOT, "New Photography");
 const OUT_DIR = path.join(ROOT, "public/images");
 const GENERATED = path.join(ROOT, "content/images.generated.json");
 
@@ -41,19 +49,23 @@ const EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
  * `saturation` pulls the renders toward one consistent, warm, natural grade.
  */
 const JOBS = [
-  { out: "hero/community-golden-hour", src: "Cover.jpg", saturation: 0.95 },
+  /* ── V1.1 approved photography: no crop, no grading, high-quality WebP ── */
+  // Versioned output name: a new photo must get a new URL, or image caches keep serving the old one.
+  { out: "hero/continuum-01-hero-v4", src: "continuum-01-hero-v4.png", dir: PHOTO_DIR, format: "webp" },
   {
-    out: "intro/village-gardens",
-    src: "Cover2.jpg",
-    extract: { left: 0, top: 60, width: 2048, height: 1780 },
-    saturation: 0.92,
+    out: "intro/continuum-02-community",
+    src: "continuum-02-community.png",
+    dir: PHOTO_DIR,
+    format: "webp",
   },
   {
-    out: "lifestyle/bring-your-home",
-    src: "Cover3.jpg",
-    extract: { left: 0, top: 0, width: 1024, height: 1024 },
-    saturation: 0.82,
+    out: "lifestyle/continuum-03-motorhome",
+    src: "continuum-03-motorhome.png",
+    dir: PHOTO_DIR,
+    format: "webp",
   },
+
+  /* ── V1.0 concept renders (temporary placeholders) ── */
   {
     out: "lifestyle/find-your-home",
     src: "Resort style.jpg",
@@ -81,17 +93,23 @@ const JOBS = [
 
 async function prepare() {
   for (const job of JOBS) {
-    const input = path.join(SOURCE_DIR, job.src);
-    const dest = path.join(OUT_DIR, `${job.out}.jpg`);
+    const input = path.join(job.dir ?? SOURCE_DIR, job.src);
+    const ext = job.format === "webp" ? "webp" : "jpg";
+    const dest = path.join(OUT_DIR, `${job.out}.${ext}`);
     await mkdir(path.dirname(dest), { recursive: true });
     let img = sharp(input).rotate();
     if (job.extract) img = img.extract(job.extract);
     const meta = await sharp(await img.clone().toBuffer()).metadata();
     if (meta.width > MAX_WIDTH) img = img.resize({ width: MAX_WIDTH });
-    await img
-      .modulate({ saturation: job.saturation ?? 1 })
-      .jpeg({ quality: 88, mozjpeg: true, progressive: true })
-      .toFile(dest);
+    if (job.saturation !== undefined) img = img.modulate({ saturation: job.saturation });
+    if (ext === "webp") {
+      // Photographic master for next/image (which serves AVIF/WebP per device).
+      // High quality, full chroma: no visible loss, no colour shift.
+      img = img.webp({ quality: 90, smartSubsample: true, effort: 6 });
+    } else {
+      img = img.jpeg({ quality: 88, mozjpeg: true, progressive: true });
+    }
+    await img.toFile(dest);
     console.log("prepared", path.relative(ROOT, dest));
   }
 }
@@ -205,7 +223,7 @@ async function brand() {
   console.log("icons written");
 
   // Open Graph / Twitter card (1200×630) from the hero photograph.
-  const hero = path.join(OUT_DIR, "hero/community-golden-hour.jpg");
+  const hero = path.join(OUT_DIR, "hero/continuum-01-hero-v4.webp");
   const W = 1200;
   const H = 630;
   const markOg = await sharp(path.join(brandDir, "mark-ivory.png")).resize(84, 84).toBuffer();

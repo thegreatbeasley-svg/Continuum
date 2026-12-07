@@ -45,12 +45,12 @@ Once active, the CTA links to the email (or phone), both are listed beneath it, 
 All images are **conceptual illustrations** (AI renders), not photographs of any existing property —
 the footer says so. When final photography is supplied:
 
-1. Drop the new files over the existing ones in `public/images/**` (same names), or add new ones and update `content/images.ts`.
+1. Add the new file to `public/images/**` under a **new** name (e.g. `-v2`), delete the old one and update its key in `content/images.ts`. Reusing a name lets image caches keep serving the old picture.
 2. Run `npm run images:index` — refreshes dimensions and blur placeholders.
 3. Update alt text in `content/images.ts` if the content changed.
 
 Recommended: hero ≥ 2880×1620; intro / human experience ≥ 2400 wide; lifestyle panels ≥ 1600×1600; one consistent warm grade.
-`npm run images:prepare` / `npm run brand` re-create the current assets from the originals in `../Pictures` (crops are defined in `scripts/images.mjs`).
+`npm run images:prepare` re-creates every web image from its source — approved photography in `New Photography/` (local only, git-ignored; exported untouched as WebP) and the remaining V1.0 renders in `../Pictures`. `npm run brand` rebuilds logo variants, icons and the social-sharing image from the current hero. Sources and crops are defined in `scripts/images.mjs`.
 
 ## Motion & accessibility
 

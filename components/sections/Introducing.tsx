@@ -41,12 +41,13 @@ export function Introducing() {
       <div className="relative mt-20 md:mt-32">
         <ParallaxImage
           image={images.intro}
-          sizes="100vw"
-          objectPosition="50% 38%"
+          // 16:9 photo covering a 78svh frame (+18% parallax overscan) renders ~164vh wide on narrow screens
+          sizes="(max-aspect-ratio: 41/25) 164vh, 100vw"
+          objectPosition="68% 50%"
           travel={9}
           className="h-[78svh] min-h-[460px] w-full"
         />
-        <span className="eyebrow pointer-events-none absolute right-6 bottom-5 text-ivory/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] md:right-12 md:bottom-7">
+        <span className="eyebrow pointer-events-none absolute right-6 bottom-5 rounded-full bg-forest-deep/62 px-3.5 py-1.5 text-ivory backdrop-blur-sm md:right-12 md:bottom-7">
           {c.caption}
         </span>
       </div>

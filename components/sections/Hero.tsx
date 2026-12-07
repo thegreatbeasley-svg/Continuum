@@ -29,24 +29,45 @@ export function Hero() {
           alt={images.hero.alt}
           fill
           preload
-          sizes="100vw"
+          // 16:9 photo cover-cropped into the viewport: on screens taller than 16:9 it renders
+          // ~178vh wide, so request enough pixels for phones/tablets.
+          sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
           quality={85}
           placeholder="blur"
           blurDataURL={images.hero.blurDataURL}
-          className="object-cover object-[24%_55%] md:object-[60%_55%]"
+          className="object-cover object-[77%_50%] md:object-[80%_50%] lg:object-[20%_50%]"
         />
       </div>
 
-      {/* Legibility grading */}
+      {/* Legibility grading — shaped to the photograph: shade only where text sits
+          (header corners, headline column) and keep the warm light elsewhere.
+          Colour = forest-deep rgb(27,42,35). Tuned by measuring contrast of the
+          ivory type against the brightest 10% of pixels behind it, 390–1920px. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-forest-deep/60 via-transparent to-transparent"
-        style={{ height: "38%" }}
+        className="absolute inset-x-0 top-0 h-[240px]"
+        style={{
+          background: [
+            // logo (top-left)
+            "radial-gradient(ellipse 520px 200px at 0 0, rgba(27,42,35,0.6), rgba(27,42,35,0.34) 50%, rgba(27,42,35,0) 100%)",
+            // "Concept in development" label (top-right)
+            "radial-gradient(ellipse 520px 190px at 100% 0, rgba(27,42,35,0.66), rgba(27,42,35,0.38) 50%, rgba(27,42,35,0) 100%)",
+            // soft top band
+            "linear-gradient(to bottom, rgba(27,42,35,0.22), rgba(27,42,35,0) 70%)",
+          ].join(", "),
+        }}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-forest-deep/92 via-forest-deep/50 to-transparent"
-        style={{ top: "22%" }}
+        className="absolute inset-0 opacity-85 md:opacity-90 lg:opacity-100"
+        style={{
+          background: [
+            // headline column (lower-left), concentrated behind the type
+            "radial-gradient(ellipse 64% 50% at 10% 67%, rgba(27,42,35,0.74), rgba(27,42,35,0.44) 55%, rgba(27,42,35,0) 100%)",
+            // ground the base of the frame
+            "linear-gradient(to top, rgba(27,42,35,0.6) 0%, rgba(27,42,35,0.28) 22%, rgba(27,42,35,0) 45%)",
+          ].join(", "),
+        }}
       />
 
       <motion.div
@@ -61,7 +82,7 @@ export function Hero() {
               {copy.hero.headline[1]}
             </em>,
           ]}
-          className="display text-[clamp(2.6rem,8.6vw,8.5rem)] text-ivory"
+          className="display text-[clamp(2.6rem,8.6vw,8.5rem)] text-ivory lg:text-[clamp(2.6rem,7.55vw,7.5rem)]"
           delay={0.55}
           stagger={0.22}
         />

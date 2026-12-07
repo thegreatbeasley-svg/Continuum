@@ -2,8 +2,9 @@
  * Image registry — every photograph on the site is declared here.
  *
  * TO REPLACE A PHOTOGRAPH
- *   1. Drop the new file over the existing one in public/images/<group>/
- *      (keep the same file name, or add a new one and update the key below).
+ *   1. Add the new file to public/images/<group>/ under a NEW file name
+ *      (e.g. add -v2), delete the old one, and update the key below. Reusing a
+ *      file name lets browser/CDN image caches keep serving the old picture.
  *   2. Run `npm run images:index` to refresh dimensions and blur placeholders.
  *   3. Update the alt text here if the picture's content changed.
  *
@@ -32,16 +33,16 @@ function asset(key: Key, alt: string): ImageAsset {
 
 export const images = {
   hero: asset(
-    "hero/community-golden-hour",
-    "Conceptual illustration of a landscaped community of contemporary small homes and motorhomes along a winding path at golden hour, with neighbours walking and sitting outdoors."
+    "hero/continuum-01-hero-v4",
+    "Conceptual illustration of older residents sharing coffee at tables on the terrace of a timber community pavilion in warm morning light, with lavender in the foreground, a gravel garden path, small cottages beyond and sunlight breaking through the trees over the hills."
   ),
   intro: asset(
-    "intro/village-gardens",
-    "Conceptual illustration of a human-scale village: gravel paths winding through flowering gardens past timber cottages and motorhomes, with residents strolling and relaxing on the lawn."
+    "intro/continuum-02-community",
+    "Conceptual illustration of a human-scale village in warm evening light: a woman reads on the porch of a timber cottage, a couple walks a gravel path beside a pond, and a shared pavilion with outdoor tables, cottages and a motorhome sit among gardens and trees."
   ),
   bringYourHome: asset(
-    "lifestyle/bring-your-home",
-    "Conceptual illustration of a motorhome parked beside a garden path with potted flowers, a warm timber community lodge glowing in the distance at sunset."
+    "lifestyle/continuum-03-motorhome",
+    "Conceptual illustration of three motorhomes parked along a landscaped gravel path at sunset, the nearest with its awning lit by string lights above two outdoor chairs, as a couple walks toward a glowing community lodge beneath the mountains."
   ),
   findYourHome: asset(
     "lifestyle/find-your-home",
