@@ -49,8 +49,8 @@ export const images = {
     "Conceptual illustration of a woman with silver hair reading in a wicker chair on the patio of a single-storey home, with a winding garden path, neighbouring homes and red-rock mountains beyond."
   ),
   findYourPeople: asset(
-    "lifestyle/find-your-people",
-    "Conceptual illustration of neighbours meeting under a timber pergola on a stone terrace — one reading on a bench, another walking by with a bag."
+    "lifestyle/continuum-05-find-your-people",
+    "Conceptual illustration of older neighbours laughing and talking over dinner and wine at a long candlelit table outdoors, with someone cooking at an outdoor kitchen and homes and hills at dusk beyond."
   ),
   findYourBalance: asset(
     "lifestyle/find-your-balance",

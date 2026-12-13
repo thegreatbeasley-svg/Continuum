@@ -7,8 +7,20 @@ import { images, type ImageAsset } from "@/content/images";
 const focus: Record<string, string> = {
   bringYourHome: "12% 60%",
   findYourHome: "36% 100%",
-  findYourPeople: "50% 60%",
+  findYourPeople: "var(--focus-x) 50%",
   findYourBalance: "50% 35%",
+};
+
+/**
+ * A landscape photograph in these narrower frames is cover-cropped, so it needs
+ * its own focal point per breakpoint, and a larger `sizes` than the frame width
+ * because the picture renders wider than the frame.
+ */
+const landscape: Record<string, { focus: string; sizes: string }> = {
+  findYourPeople: {
+    focus: "[--focus-x:40%] md:[--focus-x:65%]",
+    sizes: "(min-width: 1280px) 1030px, (min-width: 768px) 83vw, 215vw",
+  },
 };
 
 export function Lifestyle() {
@@ -38,12 +50,15 @@ export function Lifestyle() {
               >
                 <ParallaxImage
                   image={images[p.key as keyof typeof images] as ImageAsset}
-                  sizes="(min-width: 1280px) 720px, (min-width: 768px) 58vw, 100vw"
+                  sizes={
+                    landscape[p.key]?.sizes ??
+                    "(min-width: 1280px) 720px, (min-width: 768px) 58vw, 100vw"
+                  }
                   objectPosition={focus[p.key]}
                   travel={7}
                   className={`aspect-[4/5] w-full md:col-span-7 md:aspect-[6/5] ${
                     flip ? "md:order-2 md:col-start-6" : ""
-                  }`}
+                  } ${landscape[p.key]?.focus ?? ""}`}
                 />
                 <div
                   className={`md:col-span-4 ${

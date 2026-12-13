@@ -72,13 +72,14 @@ const JOBS = [
     format: "webp",
   },
 
-  /* ── V1.0 concept renders (temporary placeholders) ── */
   {
-    out: "lifestyle/find-your-people",
-    src: "Resort style.jpg",
-    extract: { left: 780, top: 700, width: 948, height: 948 },
-    saturation: 0.98,
+    out: "lifestyle/continuum-05-find-your-people",
+    src: "continuum-05-find-your-people.png.jpeg", // supplied as a JPEG
+    dir: PHOTO_DIR,
+    format: "webp",
   },
+
+  /* ── V1.0 concept renders (temporary placeholders) ── */
   {
     out: "lifestyle/find-your-balance",
     src: "Active Senior.jpg",
