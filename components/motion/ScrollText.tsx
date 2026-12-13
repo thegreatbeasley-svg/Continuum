@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 function Word({
   word,
@@ -45,7 +40,7 @@ export function ScrollText({
   offset = ["start 82%", "end 52%"],
 }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -53,7 +48,13 @@ export function ScrollText({
   });
   const words = text.split(" ");
 
-  if (reduce) return <span className={className}>{text}</span>;
+  if (reduce) {
+    return (
+      <span ref={ref} className={className}>
+        {text}
+      </span>
+    );
+  }
 
   return (
     <span ref={ref} className={className}>

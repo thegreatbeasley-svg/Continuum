@@ -1,16 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { Lines } from "@/components/motion/Lines";
 import { copy } from "@/content/copy";
 import { images } from "@/content/images";
 import { EASE } from "@/lib/motion";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
   const fade = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
@@ -71,7 +72,7 @@ export function Hero() {
       />
 
       <motion.div
-        style={reduce ? undefined : { y: textY, opacity: fade }}
+        style={reduce ? { y: 0, opacity: 1 } : { y: textY, opacity: fade }}
         className="absolute inset-x-0 bottom-0 mx-auto max-w-[1600px] px-6 pb-24 md:px-12 md:pb-28"
       >
         <Lines
@@ -107,7 +108,7 @@ export function Hero() {
         className="absolute right-6 bottom-8 hidden text-ivory/80 md:right-12 md:block"
       >
         <motion.span
-          style={reduce ? undefined : { opacity: fade }}
+          style={reduce ? { opacity: 1 } : { opacity: fade }}
           className="flex flex-col items-center gap-3"
         >
           <span className="eyebrow [writing-mode:vertical-rl]">Scroll</span>

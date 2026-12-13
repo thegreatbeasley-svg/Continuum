@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { copy } from "@/content/copy";
 import { EASE } from "@/lib/motion";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 /**
  * The Continuum of Living — four interwoven rings that overlap rather than
@@ -83,7 +84,7 @@ function buildMotion() {
 const MARKER = buildMotion();
 
 function Visual({ layout }: { layout: Layout }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const levels = copy.continuum.levels;
   const [w, h] = layout.viewBox;
   const pathId = `thread-${layout.id}`;
@@ -136,10 +137,11 @@ function Visual({ layout }: { layout: Layout }) {
               strokeWidth={1.6}
               strokeLinecap="round"
               transform={`rotate(-90 ${cx} ${cy})`}
-              initial={{ pathLength: reduce ? 1 : 0, opacity: reduce ? 1 : 0.2 }}
+              initial={{ pathLength: 0, opacity: 0.2 }}
+              animate={reduce ? { pathLength: 1, opacity: 1 } : undefined}
               whileInView={{ pathLength: 1, opacity: 1 }}
               viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-              transition={{ duration: 2.6, ease: EASE, delay: i * 0.35 }}
+              transition={reduce ? { duration: 0 } : { duration: 2.6, ease: EASE, delay: i * 0.35 }}
             />
             <motion.g
               initial={{ opacity: 0, y: 10 }}
@@ -179,10 +181,11 @@ function Visual({ layout }: { layout: Layout }) {
           strokeWidth={1.4}
           strokeDasharray="1 7"
           strokeLinecap="round"
-          initial={{ pathLength: reduce ? 1 : 0 }}
+          initial={{ pathLength: 0 }}
+          animate={reduce ? { pathLength: 1 } : undefined}
           whileInView={{ pathLength: 1 }}
           viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-          transition={{ duration: 3.2, ease: EASE, delay: 0.8 }}
+          transition={reduce ? { duration: 0 } : { duration: 3.2, ease: EASE, delay: 0.8 }}
         />
 
         {/* the marker — "you", moving as life does */}

@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import type { ImageAsset } from "@/content/images";
 import { EASE } from "@/lib/motion";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 type Props = {
   image: ImageAsset;
@@ -35,7 +36,7 @@ export function ParallaxImage({
   quality = 85,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
@@ -53,9 +54,11 @@ export function ParallaxImage({
       ref={ref}
       className={`relative overflow-hidden ${className}`}
       initial={animateReveal ? { clipPath: "inset(9% 7% 9% 7%)" } : false}
+      // Reduced motion: drop the starting clip at once, wherever the frame is.
+      animate={reduce ? { clipPath: "inset(0% 0% 0% 0%)" } : undefined}
       whileInView={animateReveal ? { clipPath: "inset(0% 0% 0% 0%)" } : undefined}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 1.8, ease: EASE }}
+      transition={reduce ? { duration: 0 } : { duration: 1.8, ease: EASE }}
     >
       <motion.div
         className="absolute inset-x-0"
