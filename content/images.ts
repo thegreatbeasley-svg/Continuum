@@ -45,8 +45,8 @@ export const images = {
     "Conceptual illustration of three motorhomes parked along a landscaped gravel path at sunset, the nearest with its awning lit by string lights above two outdoor chairs, as a couple walks toward a glowing community lodge beneath the mountains."
   ),
   findYourHome: asset(
-    "lifestyle/find-your-home",
-    "Conceptual illustration of a person stepping through the glazed timber door of a small private cottage, with landscaped gardens and neighbouring cottages beyond."
+    "lifestyle/continuum-04-find-your-home",
+    "Conceptual illustration of a woman with silver hair reading in a wicker chair on the patio of a single-storey home, with a winding garden path, neighbouring homes and red-rock mountains beyond."
   ),
   findYourPeople: asset(
     "lifestyle/find-your-people",

@@ -49,7 +49,7 @@ const EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
  * `saturation` pulls the renders toward one consistent, warm, natural grade.
  */
 const JOBS = [
-  /* ── V1.1 approved photography: no crop, no grading, high-quality WebP ── */
+  /* ── Approved photography (V1.1+): no crop, no grading, high-quality WebP ── */
   // Versioned output name: a new photo must get a new URL, or image caches keep serving the old one.
   { out: "hero/continuum-01-hero-v4", src: "continuum-01-hero-v4.png", dir: PHOTO_DIR, format: "webp" },
   {
@@ -65,13 +65,14 @@ const JOBS = [
     format: "webp",
   },
 
-  /* ── V1.0 concept renders (temporary placeholders) ── */
   {
-    out: "lifestyle/find-your-home",
-    src: "Resort style.jpg",
-    extract: { left: 0, top: 200, width: 1400, height: 1400 },
-    saturation: 0.98,
+    out: "lifestyle/continuum-04-find-your-home",
+    src: "continuum-04-find-your-home.png.jpg", // supplied as a JPEG
+    dir: PHOTO_DIR,
+    format: "webp",
   },
+
+  /* ── V1.0 concept renders (temporary placeholders) ── */
   {
     out: "lifestyle/find-your-people",
     src: "Resort style.jpg",

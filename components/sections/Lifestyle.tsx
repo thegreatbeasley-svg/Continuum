@@ -6,7 +6,7 @@ import { images, type ImageAsset } from "@/content/images";
 
 const focus: Record<string, string> = {
   bringYourHome: "12% 60%",
-  findYourHome: "30% 50%",
+  findYourHome: "36% 100%",
   findYourPeople: "50% 60%",
   findYourBalance: "50% 35%",
 };
