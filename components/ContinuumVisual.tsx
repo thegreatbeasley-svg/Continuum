@@ -11,7 +11,7 @@ import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
  * marker drifts along the thread in both directions, pausing at each level and
  * sometimes skipping one: movement is a choice, never an inevitable descent.
  *
- * On phones the levels sit in a compact 2×2 grid, without overlap or thread.
+ * Phones get a separate, completely still 2×2 grid (MobileGrid).
  */
 
 type Layout = {
@@ -19,8 +19,8 @@ type Layout = {
   viewBox: [number, number];
   r: number;
   centers: [number, number][];
-  /** path the marker follows (passes under each ring's label); omit for no thread */
-  path?: string;
+  /** path the marker follows (passes under each ring's label) */
+  path: string;
   labelOffset: number;
   className: string;
 };
@@ -38,20 +38,6 @@ const DESKTOP: Layout = {
   path: "M192 330 C 277 390, 392 390, 477 330 S 678 270, 762 330 S 962 390, 1047 330",
   labelOffset: -8,
   className: "hidden md:block",
-};
-
-const MOBILE: Layout = {
-  id: "m",
-  viewBox: [360, 360],
-  r: 85,
-  centers: [
-    [90, 90],
-    [270, 90],
-    [90, 270],
-    [270, 270],
-  ],
-  labelOffset: -10,
-  className: "mx-auto block max-w-[420px] md:hidden",
 };
 
 /** Where the marker rests, as fractions along the path (levels sit at 0, ⅓, ⅔, 1). */
@@ -84,26 +70,11 @@ function buildMotion() {
 }
 const MARKER = buildMotion();
 
-/** "Coordinated personal care" → ["Coordinated", "personal care"] */
-function twoLines(text: string) {
-  const [first, ...rest] = text.split(" ");
-  return [first, rest.join(" ")];
-}
-
-function description(layout: Layout) {
-  const levels =
-    "The continuum of living: four overlapping levels of support — Live (independent living), Thrive (lifestyle assistance), Support (supported independence) and Care (coordinated personal care)";
-  return layout.path
-    ? `${levels} — connected by a single flowing line that can be followed in any direction.`
-    : `${levels.replace("four overlapping levels", "four levels")}.`;
-}
-
 function Visual({ layout }: { layout: Layout }) {
   const reduce = usePrefersReducedMotion();
   const levels = copy.continuum.levels;
   const [w, h] = layout.viewBox;
   const pathId = `thread-${layout.id}`;
-  const mobile = layout.id === "m";
 
   return (
     <div className={layout.className}>
@@ -113,8 +84,11 @@ function Visual({ layout }: { layout: Layout }) {
         aria-labelledby={`continuum-title-${layout.id}`}
         className="mx-auto h-auto w-full max-w-[1220px] overflow-visible"
       >
-        {/* React needs <title> content to be a single string */}
-        <title id={`continuum-title-${layout.id}`}>{description(layout)}</title>
+        <title id={`continuum-title-${layout.id}`}>
+          The continuum of living: four overlapping levels of support — Live (independent living),
+          Thrive (lifestyle assistance), Support (supported independence) and Care (coordinated
+          personal care) — connected by a single flowing line that can be followed in any direction.
+        </title>
         <defs>
           <linearGradient id={`ring-${layout.id}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#a9b9a5" />
@@ -166,71 +140,138 @@ function Visual({ layout }: { layout: Layout }) {
                 y={cy + layout.labelOffset}
                 textAnchor="middle"
                 className="fill-forest font-serif"
-                style={{ fontSize: mobile ? 34 : 50, fontWeight: 300 }}
+                style={{ fontSize: 50, fontWeight: 300 }}
               >
                 {levels[i].name}
               </text>
               <text
                 x={cx}
-                y={cy + layout.labelOffset + (mobile ? 24 : 32)}
+                y={cy + layout.labelOffset + 32}
                 textAnchor="middle"
                 className="fill-charcoal/80 font-sans"
-                style={{ fontSize: mobile ? 15 : 15, letterSpacing: "0.04em" }}
+                style={{ fontSize: 15, letterSpacing: "0.04em" }}
               >
-                {mobile ? (
-                  // two lines, so every descriptor fits inside its circle
-                  twoLines(levels[i].descriptor).map((line, n) => (
-                    <tspan key={line} x={cx} dy={n ? 19 : 0}>
-                      {line}
-                    </tspan>
-                  ))
-                ) : (
-                  levels[i].descriptor
-                )}
+                {levels[i].descriptor}
               </text>
             </motion.g>
           </g>
         ))}
 
-        {layout.path && (
-          <>
-            {/* the thread */}
-            <motion.path
-              id={pathId}
-              d={layout.path}
-              fill="none"
-              stroke="#263c32"
-              strokeOpacity={0.55}
-              strokeWidth={1.4}
-              strokeDasharray="1 7"
-              strokeLinecap="round"
-              initial={{ pathLength: 0 }}
-              animate={reduce ? { pathLength: 1 } : undefined}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-              transition={reduce ? { duration: 0 } : { duration: 3.2, ease: EASE, delay: 0.8 }}
-            />
+        {/* the thread */}
+        <motion.path
+          id={pathId}
+          d={layout.path}
+          fill="none"
+          stroke="#263c32"
+          strokeOpacity={0.55}
+          strokeWidth={1.4}
+          strokeDasharray="1 7"
+          strokeLinecap="round"
+          initial={{ pathLength: 0 }}
+          animate={reduce ? { pathLength: 1 } : undefined}
+          whileInView={{ pathLength: 1 }}
+          viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+          transition={reduce ? { duration: 0 } : { duration: 3.2, ease: EASE, delay: 0.8 }}
+        />
 
-            {/* the marker — "you", moving as life does */}
-            {!reduce && (
-              <g>
-                <circle r="20" fill={`url(#halo-${layout.id})`} />
-                <circle r="5.5" fill="#263c32" />
-                <animateMotion
-                  dur="34s"
-                  repeatCount="indefinite"
-                  calcMode="spline"
-                  keyPoints={MARKER.keyPoints}
-                  keyTimes={MARKER.keyTimes}
-                  keySplines={MARKER.keySplines}
-                  begin="2.5s"
-                >
-                  <mpath href={`#${pathId}`} />
-                </animateMotion>
-              </g>
-            )}
-          </>
+        {/* the marker — "you", moving as life does */}
+        {!reduce && (
+          <g>
+            <circle r="20" fill={`url(#halo-${layout.id})`} />
+            <circle r="5.5" fill="#263c32" />
+            <animateMotion
+              dur="34s"
+              repeatCount="indefinite"
+              calcMode="spline"
+              keyPoints={MARKER.keyPoints}
+              keyTimes={MARKER.keyTimes}
+              keySplines={MARKER.keySplines}
+              begin="2.5s"
+            >
+              <mpath href={`#${pathId}`} />
+            </animateMotion>
+          </g>
         )}
+      </svg>
+    </div>
+  );
+}
+
+/** Centres of the four circles in the phone grid (viewBox 360 × 360, radius 85). */
+const GRID: [number, number][] = [
+  [90, 90],
+  [270, 90],
+  [90, 270],
+  [270, 270],
+];
+
+/**
+ * Phones: plain SVG, fully visible in the server HTML. No motion components,
+ * scroll triggers or transforms — on purpose. Safari 18 and earlier misplace
+ * transformed SVG shapes in IntersectionObserver, so anything waiting to be
+ * "scrolled into view" stayed invisible for good.
+ */
+function MobileGrid() {
+  const levels = copy.continuum.levels;
+
+  return (
+    <div className="mx-auto block max-w-[420px] md:hidden">
+      <svg
+        viewBox="0 0 360 360"
+        role="img"
+        aria-labelledby="continuum-title-m"
+        className="mx-auto h-auto w-full"
+      >
+        <title id="continuum-title-m">
+          The continuum of living: four levels of support — Live (independent living), Thrive
+          (lifestyle assistance), Support (supported independence) and Care (coordinated personal
+          care).
+        </title>
+        <defs>
+          <linearGradient id="ring-m" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#a9b9a5" />
+            <stop offset="1" stopColor="#263c32" />
+          </linearGradient>
+        </defs>
+
+        {GRID.map(([cx, cy], i) => {
+          // two lines, so every descriptor fits inside its circle
+          const [first, ...rest] = levels[i].descriptor.split(" ");
+          return (
+            <g key={levels[i].name}>
+              <circle
+                cx={cx}
+                cy={cy}
+                r={85}
+                fill="#a9b9a5"
+                fillOpacity={0.2}
+                stroke="url(#ring-m)"
+                strokeWidth={1.6}
+              />
+              <text
+                x={cx}
+                y={cy - 13}
+                textAnchor="middle"
+                className="fill-forest font-serif"
+                style={{ fontSize: 34, fontWeight: 300 }}
+              >
+                {levels[i].name}
+              </text>
+              <text
+                textAnchor="middle"
+                className="fill-charcoal/80 font-sans"
+                style={{ fontSize: 15, letterSpacing: "0.04em" }}
+              >
+                <tspan x={cx} y={cy + 11}>
+                  {first}
+                </tspan>
+                <tspan x={cx} y={cy + 30}>
+                  {rest.join(" ")}
+                </tspan>
+              </text>
+            </g>
+          );
+        })}
       </svg>
     </div>
   );
@@ -240,8 +281,8 @@ export function ContinuumVisual() {
   return (
     <figure>
       <Visual layout={DESKTOP} />
-      <Visual layout={MOBILE} />
-      <figcaption className="eyebrow mt-8 text-center text-forest/85 md:mt-12">
+      <MobileGrid />
+      <figcaption className="eyebrow mt-10 text-center text-forest/85 md:mt-12">
         {copy.continuum.visualNote}
       </figcaption>
     </figure>
