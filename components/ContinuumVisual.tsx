@@ -223,11 +223,58 @@ const GRID: [number, number][] = [
   [270, 270],
 ];
 
+const GOLD = "#b08d4f";
+
+/** Short links that sit only in the gaps: Live–Thrive, Thrive–Support, Support–Care. */
+const LINKS = "M175 90H185 M209.9 150.1L150.1 209.9 M175 270H185";
+
+/**
+ * The dot's route: it rests at each circle's inner corner, rides the outline to
+ * the next gap and crosses it, so it never passes over any text.
+ */
+const ROUTE =
+  "M150.1 150.1 A85 85 0 0 0 175 90 H185 A85 85 0 0 0 209.9 150.1 L150.1 209.9 " +
+  "A85 85 0 0 1 175 270 H185 A85 85 0 0 1 209.9 209.9";
+/** Where each level rests, as a fraction of the route's length. */
+const RESTS = [0, 0.386, 0.614, 1];
+
+/** Forward and back again — a continuum, not a ladder. */
+function buildJourney() {
+  const visits = [0, 1, 2, 3, 2, 1, 0];
+  const rest = 1.8; // seconds at a level
+  const glide = 1.4; // seconds between levels
+  const total = (visits.length - 1) * (rest + glide);
+  const stops: number[] = []; // level at each key time
+  const times: number[] = [];
+  const splines: string[] = [];
+  visits.slice(0, -1).forEach((level, i) => {
+    const start = i * (rest + glide);
+    stops.push(level, level);
+    times.push(start, start + rest);
+    splines.push("0 0 1 1", "0.55 0 0.35 1"); // rest, then glide
+  });
+  stops.push(visits[visits.length - 1]);
+  times.push(total);
+
+  return {
+    dur: `${total.toFixed(1)}s`,
+    keyTimes: times.map((t) => (t / total).toFixed(4)).join(";"),
+    keySplines: splines.join(";"),
+    keyPoints: stops.map((level) => RESTS[level]).join(";"),
+    /** Opacity track for one level's gold outline: lit while the dot is there. */
+    lit: (level: number) => stops.map((at) => (at === level ? 0.9 : 0)).join(";"),
+  };
+}
+const JOURNEY = buildJourney();
+
 /**
  * Phones: plain SVG, fully visible in the server HTML. No motion components,
  * scroll triggers or transforms — on purpose. Safari 18 and earlier misplace
  * transformed SVG shapes in IntersectionObserver, so anything waiting to be
  * "scrolled into view" stayed invisible for good.
+ *
+ * The gold accent is decoration layered on top, using the SVG's own timeline:
+ * nothing essential depends on it, and reduced motion hides it with CSS.
  */
 function MobileGrid() {
   const levels = copy.continuum.levels;
@@ -290,6 +337,46 @@ function MobileGrid() {
             </g>
           );
         })}
+
+        <path d={LINKS} fill="none" stroke={GOLD} strokeOpacity={0.6} strokeWidth={1.4} />
+
+        <g aria-hidden="true" className="motion-reduce:hidden">
+          {GRID.map(([cx, cy], level) => (
+            <circle
+              key={level}
+              cx={cx}
+              cy={cy}
+              r={85}
+              fill="none"
+              stroke={GOLD}
+              strokeWidth={2.2}
+              opacity={0}
+            >
+              <animate
+                attributeName="opacity"
+                values={JOURNEY.lit(level)}
+                keyTimes={JOURNEY.keyTimes}
+                dur={JOURNEY.dur}
+                repeatCount="indefinite"
+              />
+            </circle>
+          ))}
+          {/* hidden until the timeline runs, so it can never be stranded in a corner */}
+          <g opacity={0}>
+            <set attributeName="opacity" to="1" begin="0s" />
+            <circle r={10} fill={GOLD} fillOpacity={0.18} />
+            <circle r={4} fill={GOLD} />
+            <animateMotion
+              path={ROUTE}
+              dur={JOURNEY.dur}
+              repeatCount="indefinite"
+              calcMode="spline"
+              keyPoints={JOURNEY.keyPoints}
+              keyTimes={JOURNEY.keyTimes}
+              keySplines={JOURNEY.keySplines}
+            />
+          </g>
+        </g>
       </svg>
     </div>
   );
