@@ -1,8 +1,10 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, type TargetAndTransition, type Transition } from "motion/react";
+import { useRef } from "react";
 import { copy } from "@/content/copy";
 import { EASE } from "@/lib/motion";
+import { useEntrance } from "@/lib/use-entrance";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 /**
@@ -12,6 +14,10 @@ import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
  * sometimes skipping one: movement is a choice, never an inevitable descent.
  *
  * Phones get a separate, completely still 2×2 grid (MobileGrid).
+ *
+ * The animated version is visible as served; hiding and drawing it in is an
+ * extra added by JavaScript, triggered by the graphic as a whole. Never put
+ * whileInView on shapes inside the SVG: Safari 18 and earlier misplace them.
  */
 
 type Layout = {
@@ -75,9 +81,18 @@ function Visual({ layout }: { layout: Layout }) {
   const levels = copy.continuum.levels;
   const [w, h] = layout.viewBox;
   const pathId = `thread-${layout.id}`;
+  const graphic = useRef<HTMLDivElement>(null);
+  const entrance = useEntrance(graphic, !reduce);
+
+  /** Props for a shape that is hidden only while waiting, then animates in. */
+  const enter = (from: TargetAndTransition, to: TargetAndTransition, transition: Transition) => ({
+    initial: false as const,
+    animate: entrance === "waiting" ? from : to,
+    transition: entrance === "entering" ? transition : { duration: 0 },
+  });
 
   return (
-    <div className={layout.className}>
+    <div ref={graphic} className={layout.className}>
       <svg
         viewBox={`0 0 ${w} ${h}`}
         role="img"
@@ -108,10 +123,11 @@ function Visual({ layout }: { layout: Layout }) {
               cy={cy}
               r={layout.r}
               fill="#a9b9a5"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 0.2 }}
-              viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-              transition={{ duration: 2, ease: EASE, delay: 0.5 + i * 0.35 }}
+              {...enter(
+                { opacity: 0 },
+                { opacity: 0.2 },
+                { duration: 2, ease: EASE, delay: 0.5 + i * 0.35 },
+              )}
             />
             {/* ring that draws itself */}
             <motion.circle
@@ -123,17 +139,18 @@ function Visual({ layout }: { layout: Layout }) {
               strokeWidth={1.6}
               strokeLinecap="round"
               transform={`rotate(-90 ${cx} ${cy})`}
-              initial={{ pathLength: 0, opacity: 0.2 }}
-              animate={reduce ? { pathLength: 1, opacity: 1 } : undefined}
-              whileInView={{ pathLength: 1, opacity: 1 }}
-              viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-              transition={reduce ? { duration: 0 } : { duration: 2.6, ease: EASE, delay: i * 0.35 }}
+              {...enter(
+                { pathLength: 0, opacity: 0.2 },
+                { pathLength: 1, opacity: 1 },
+                { duration: 2.6, ease: EASE, delay: i * 0.35 },
+              )}
             />
             <motion.g
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-              transition={{ duration: 1.4, ease: EASE, delay: 1 + i * 0.35 }}
+              {...enter(
+                { opacity: 0, y: 10 },
+                { opacity: 1, y: 0 },
+                { duration: 1.4, ease: EASE, delay: 1 + i * 0.35 },
+              )}
             >
               <text
                 x={cx}
@@ -167,16 +184,17 @@ function Visual({ layout }: { layout: Layout }) {
           strokeWidth={1.4}
           strokeDasharray="1 7"
           strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={reduce ? { pathLength: 1 } : undefined}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-          transition={reduce ? { duration: 0 } : { duration: 3.2, ease: EASE, delay: 0.8 }}
+          {...enter(
+            { pathLength: 0 },
+            { pathLength: 1 },
+            { duration: 3.2, ease: EASE, delay: 0.8 },
+          )}
         />
 
         {/* the marker — "you", moving as life does */}
         {!reduce && (
-          <g>
+          // CSS as well, for reduced motion without JavaScript
+          <g className="motion-reduce:hidden">
             <circle r="20" fill={`url(#halo-${layout.id})`} />
             <circle r="5.5" fill="#263c32" />
             <animateMotion
