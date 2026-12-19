@@ -10,6 +10,8 @@ import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
  * stack, so levels read as fluid neighbours, not rungs on a ladder. A single
  * marker drifts along the thread in both directions, pausing at each level and
  * sometimes skipping one: movement is a choice, never an inevitable descent.
+ *
+ * On phones the levels sit in a compact 2×2 grid, without overlap or thread.
  */
 
 type Layout = {
@@ -17,8 +19,8 @@ type Layout = {
   viewBox: [number, number];
   r: number;
   centers: [number, number][];
-  /** path the marker follows (passes under each ring's label) */
-  path: string;
+  /** path the marker follows (passes under each ring's label); omit for no thread */
+  path?: string;
   labelOffset: number;
   className: string;
 };
@@ -40,17 +42,16 @@ const DESKTOP: Layout = {
 
 const MOBILE: Layout = {
   id: "m",
-  viewBox: [360, 1080],
-  r: 142,
+  viewBox: [360, 360],
+  r: 85,
   centers: [
-    [180, 150],
-    [180, 400],
-    [180, 650],
-    [180, 900],
+    [90, 90],
+    [270, 90],
+    [90, 270],
+    [270, 270],
   ],
-  path: "M298 150 C 298 232, 62 318, 62 400 S 298 568, 298 650 S 62 818, 62 900",
-  labelOffset: -34,
-  className: "block md:hidden",
+  labelOffset: -10,
+  className: "mx-auto block max-w-[420px] md:hidden",
 };
 
 /** Where the marker rests, as fractions along the path (levels sit at 0, ⅓, ⅔, 1). */
@@ -83,6 +84,20 @@ function buildMotion() {
 }
 const MARKER = buildMotion();
 
+/** "Coordinated personal care" → ["Coordinated", "personal care"] */
+function twoLines(text: string) {
+  const [first, ...rest] = text.split(" ");
+  return [first, rest.join(" ")];
+}
+
+function description(layout: Layout) {
+  const levels =
+    "The continuum of living: four overlapping levels of support — Live (independent living), Thrive (lifestyle assistance), Support (supported independence) and Care (coordinated personal care)";
+  return layout.path
+    ? `${levels} — connected by a single flowing line that can be followed in any direction.`
+    : `${levels.replace("four overlapping levels", "four levels")}.`;
+}
+
 function Visual({ layout }: { layout: Layout }) {
   const reduce = usePrefersReducedMotion();
   const levels = copy.continuum.levels;
@@ -98,11 +113,8 @@ function Visual({ layout }: { layout: Layout }) {
         aria-labelledby={`continuum-title-${layout.id}`}
         className="mx-auto h-auto w-full max-w-[1220px] overflow-visible"
       >
-        <title id={`continuum-title-${layout.id}`}>
-          The continuum of living: four overlapping levels of support — Live (independent living),
-          Thrive (lifestyle assistance), Support (supported independence) and Care (coordinated
-          personal care) — connected by a single flowing line that can be followed in any direction.
-        </title>
+        {/* React needs <title> content to be a single string */}
+        <title id={`continuum-title-${layout.id}`}>{description(layout)}</title>
         <defs>
           <linearGradient id={`ring-${layout.id}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#a9b9a5" />
@@ -154,57 +166,70 @@ function Visual({ layout }: { layout: Layout }) {
                 y={cy + layout.labelOffset}
                 textAnchor="middle"
                 className="fill-forest font-serif"
-                style={{ fontSize: mobile ? 46 : 50, fontWeight: 300 }}
+                style={{ fontSize: mobile ? 34 : 50, fontWeight: 300 }}
               >
                 {levels[i].name}
               </text>
               <text
                 x={cx}
-                y={cy + layout.labelOffset + (mobile ? 34 : 32)}
+                y={cy + layout.labelOffset + (mobile ? 24 : 32)}
                 textAnchor="middle"
                 className="fill-charcoal/80 font-sans"
                 style={{ fontSize: mobile ? 15 : 15, letterSpacing: "0.04em" }}
               >
-                {levels[i].descriptor}
+                {mobile ? (
+                  // two lines, so every descriptor fits inside its circle
+                  twoLines(levels[i].descriptor).map((line, n) => (
+                    <tspan key={line} x={cx} dy={n ? 19 : 0}>
+                      {line}
+                    </tspan>
+                  ))
+                ) : (
+                  levels[i].descriptor
+                )}
               </text>
             </motion.g>
           </g>
         ))}
 
-        {/* the thread */}
-        <motion.path
-          id={pathId}
-          d={layout.path}
-          fill="none"
-          stroke="#263c32"
-          strokeOpacity={0.55}
-          strokeWidth={1.4}
-          strokeDasharray="1 7"
-          strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={reduce ? { pathLength: 1 } : undefined}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-          transition={reduce ? { duration: 0 } : { duration: 3.2, ease: EASE, delay: 0.8 }}
-        />
+        {layout.path && (
+          <>
+            {/* the thread */}
+            <motion.path
+              id={pathId}
+              d={layout.path}
+              fill="none"
+              stroke="#263c32"
+              strokeOpacity={0.55}
+              strokeWidth={1.4}
+              strokeDasharray="1 7"
+              strokeLinecap="round"
+              initial={{ pathLength: 0 }}
+              animate={reduce ? { pathLength: 1 } : undefined}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+              transition={reduce ? { duration: 0 } : { duration: 3.2, ease: EASE, delay: 0.8 }}
+            />
 
-        {/* the marker — "you", moving as life does */}
-        {!reduce && (
-          <g>
-            <circle r="20" fill={`url(#halo-${layout.id})`} />
-            <circle r="5.5" fill="#263c32" />
-            <animateMotion
-              dur="34s"
-              repeatCount="indefinite"
-              calcMode="spline"
-              keyPoints={MARKER.keyPoints}
-              keyTimes={MARKER.keyTimes}
-              keySplines={MARKER.keySplines}
-              begin="2.5s"
-            >
-              <mpath href={`#${pathId}`} />
-            </animateMotion>
-          </g>
+            {/* the marker — "you", moving as life does */}
+            {!reduce && (
+              <g>
+                <circle r="20" fill={`url(#halo-${layout.id})`} />
+                <circle r="5.5" fill="#263c32" />
+                <animateMotion
+                  dur="34s"
+                  repeatCount="indefinite"
+                  calcMode="spline"
+                  keyPoints={MARKER.keyPoints}
+                  keyTimes={MARKER.keyTimes}
+                  keySplines={MARKER.keySplines}
+                  begin="2.5s"
+                >
+                  <mpath href={`#${pathId}`} />
+                </animateMotion>
+              </g>
+            )}
+          </>
         )}
       </svg>
     </div>
@@ -216,7 +241,7 @@ export function ContinuumVisual() {
     <figure>
       <Visual layout={DESKTOP} />
       <Visual layout={MOBILE} />
-      <figcaption className="eyebrow mt-10 text-center text-forest/85 md:mt-12">
+      <figcaption className="eyebrow mt-8 text-center text-forest/85 md:mt-12">
         {copy.continuum.visualNote}
       </figcaption>
     </figure>

@@ -9,7 +9,7 @@ export function Continuum() {
     <section
       id="continuum"
       aria-labelledby="continuum-heading"
-      className="bg-ivory px-6 py-28 md:px-12 md:py-48"
+      className="bg-ivory px-6 py-20 md:px-12 md:py-48"
     >
       <div className="mx-auto max-w-[1280px]">
         <Reveal>
@@ -27,11 +27,11 @@ export function Continuum() {
           </Reveal>
         </div>
 
-        <div className="mt-20 md:mt-32">
+        <div className="mt-12 md:mt-32">
           <ContinuumVisual />
         </div>
 
-        <div className="mt-28 md:mt-44">
+        <div className="mt-16 md:mt-44">
           <Reveal>
             <h3 className="eyebrow text-forest/85">{c.servicesLabel}</h3>
           </Reveal>
